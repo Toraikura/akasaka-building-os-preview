@@ -8,8 +8,8 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#21483e">
   <title>素材置き場｜Chill Labo</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=20261203-bulk1">
+  <script type="module" src="./app.js?v=20261203-bulk1"></script>
 </head>
 <body>
   <header class="topbar"><div class="wrap topbar-inner">
@@ -36,7 +36,8 @@
       </section>
       <div class="cloud-toolbar"><span>保存済みの素材はMac停止中も利用できます。</span><div><button id="refresh" class="text-button" type="button">一覧を更新</button><button id="logout" class="text-button" type="button">ログアウト</button></div></div>
 
-      <div class="collection-heading"><h2>保存した素材</h2><span id="working" class="working" hidden>軽量版・名前を準備中</span></div>
+      <div class="collection-heading"><h2>保存した素材</h2><button id="select-photos" class="secondary" type="button" aria-pressed="false" aria-controls="gallery bulk-bar">写真を選択</button></div>
+      <p id="selection-help" class="selection-help" hidden>写真をタップして選択 · 1回10枚まで<br><span>SNS用画像を保存します。検索・分類を変えても選択は残ります。</span></p>
       <div class="filterbar"><div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="名前・元のファイル名で探す" aria-label="素材を検索" maxlength="150"></div>
         <label class="sr-only" for="category">分類で絞り込む</label><select id="category"><option value="">すべての素材</option><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select></div>
       <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
@@ -60,6 +61,23 @@
       <p id="original-name" class="original-name"></p>
     </div>
   </dialog>
-  <template id="card-template"><article class="asset-card"><button class="card-preview" type="button"><span class="file-symbol"></span><span class="format"></span></button><div class="card-body"><div class="card-category"></div><button class="card-title" type="button"></button><p class="card-meta"></p><div class="card-downloads"><a class="download-main" download></a><a class="download-original" download>原本</a></div></div></article></template>
+  <section id="bulk-bar" class="bulk-bar" aria-label="選んだ写真の保存" hidden>
+    <div class="wrap bulk-inner">
+      <div class="bulk-copy">
+        <div class="bulk-heading"><strong id="bulk-count">0 / 10枚選択</strong><button id="bulk-clear" class="text-button" type="button">選択を解除</button></div>
+        <progress id="bulk-progress" max="10" value="0" aria-label="選択した写真の読み込み" hidden></progress>
+        <p id="bulk-status" class="bulk-status" role="status" aria-live="polite"></p>
+        <p id="bulk-hint" class="bulk-hint"></p>
+      </div>
+      <div class="bulk-actions"><button id="bulk-retry" class="secondary" type="button" hidden>読み込みを再試行</button><button id="bulk-share" class="primary" type="button" disabled>写真に保存・共有</button><button id="bulk-individual" class="text-button" type="button" hidden>1枚ずつ保存</button></div>
+    </div>
+  </section>
+
+  <dialog id="individual-save" class="detail-dialog individual-dialog" aria-labelledby="individual-title">
+    <div class="dialog-top"><h2 id="individual-title">写真を保存</h2><button id="close-individual" class="close" type="button" aria-label="写真の保存画面を閉じる">×</button></div>
+    <div class="individual-body"><p id="individual-instructions"></p><div id="individual-photos"></div><p class="individual-note">保存先やメニュー名は端末によって異なります。PDF・編集データは素材一覧の「原本」から保存できます。</p></div>
+  </dialog>
+
+  <template id="card-template"><article class="asset-card"><div class="card-visual"><button class="card-preview" type="button"><span class="file-symbol"></span><span class="format"></span></button><label class="asset-pick" hidden><input class="asset-pick-input sr-only" type="checkbox"><span class="pick-check" aria-hidden="true">✓</span></label></div><div class="card-body"><div class="card-category"></div><button class="card-title" type="button"></button><p class="card-meta"></p><div class="card-downloads"><a class="download-main" download></a><a class="download-original" download>原本</a></div></div></article></template>
 </body>
 </html>

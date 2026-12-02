@@ -34,6 +34,22 @@ Mac側の `asset-library/cloud-sync-status.json` に、クラウド保存済み�
 
 `node --test tests/worker.test.mjs` で、PIN・回数制限・送信元制限・ログアウト・アカウント無効化、未検証素材の非公開、原本一致、部分取得、署名改ざん・パス改ざん拒否を確認します。公開後は実データの原本・SNS用画像の読み戻しを確認します。
 
+## スマホで複数の写真を保存
+
+GitHub側の画面で「写真を選択」を押し、SNS用の軽量画像がある素材を10枚まで選べます。選択後は2件ずつ先に画像を読み込み、すべての画像が確認できてから「写真に保存・共有」を有効にします。ボタンのタップから同期的に `navigator.share({files})` を呼ぶため、共有画面を開く際のユーザー操作が維持されます。ZIPには変換しません。
+
+- iPhone: 共有画面の「画像を保存」から写真アプリへ保存します。OSバージョン・ブラウザーで表示が異なる場合があります。
+- Android: 端末が提供する共有先を選びます。Web側からカメラ／DCIMフォルダーを指定して書き込むことはできません。保存先が共有画面にない場合は「1枚ずつ保存」を使います。通常の画像ダウンロードの保存場所は端末によって異なり、Downloadフォルダーになる場合があります。
+- 共有機能がないブラウザー: 選択済みのSNS用画像を長押しできる保存画面を開きます。各画像のファイル保存リンクもあります。
+
+一度に10枚・合計25 MiBまで。Chrome Androidの共有ファイル数上限に合わせ、スマホのメモリー負荷を抑えます。検索・分類の切り替えでは選択が残り、選択終了・ログアウトで解除されます。キャンセル時は選択・読み込み済み画像を保持します。通信に失敗した画像だけ再試行でき、欠けたままの一括共有は行いません。
+
+共有APIの成功は、写真アプリへの保存完了を保証しません。画面にも「共有先に渡しました」と表示します。対応可否は実ファイルの `navigator.canShare({files})` で確認します。画像と一時URLはブラウザーのメモリー内だけに保持し、選択解除・ログアウト・保存画面を閉じる際に破棄します。クラウドから取得するため、Macが停止中でも利用できます。
+
+検証: `node --test tools/asset-cloud/tests/photo-share.test.mjs`。件数・容量制限、画像形式と内容、選択解除中の通信、再試行、キャンセル時の保持、共有呼び出し時の操作維持、非対応ブラウザーを確認します。
+
+参考: [Web Share仕様](https://www.w3.org/TR/web-share/)、[Androidの共有実装](https://chromium.googlesource.com/chromium/src/+/HEAD/components/browser_ui/webshare/android/java/src/org/chromium/components/browser_ui/webshare/ShareServiceImpl.java)、[Android Chromeで画像を保存](https://support.google.com/chrome/answer/95759?co=GENIE.Platform%3DAndroid)。
+
 ## 制限
 
 新規アップロード・画像変換・Drive保存・名前変更は既存のMac側アプリが担当します。Macを停止する前に「共有準備完了」を確認してください。Google Driveクラウドへの同期はGoogle Driveデスクトップが別途実施します。クラウド配信が完成していても、Drive同期が完了するまでMacを停止しないでください。
