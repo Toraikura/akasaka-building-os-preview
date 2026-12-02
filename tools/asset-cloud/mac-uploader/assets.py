@@ -80,7 +80,7 @@ def cloud_version(item: dict) -> str:
 
 def named_file(filename: str) -> bool:
     stem = Path(filename).stem
-    return not bool(re.fullmatch(r'(?i)(?:img|dsc|dscf|dscn|pxl|dji|image|photo|写真|画像|scan|untitled|名称未設定)?[\s_\-\d().]*|[a-f0-9-]{20,}', stem))
+    return not bool(re.fullmatch(r'(?i)(?:img|dsc|dscf|dscn|pxl|dji|image|photo|写真|画像|scan|untitled|名称未設定)?[\s_\-\d().]*|p\d{6,}|[a-f0-9-]{20,}', stem))
 
 
 def infer_category(filename: str) -> str:
