@@ -14,7 +14,7 @@ def eligible(row):
     stem = Path(row['original_name']).stem
     return (row['naming_status'] == 'filename' and row['status'] == 'ready'
             and row['name_manual'] == 1 and row['title'] == stem
-            and re.fullmatch(r'(?i)p\d{6,}', stem) is not None)
+            and re.fullmatch(r'(?i)p\d{6,}(?:[-_]\d+| ?\(\d+\))?', stem) is not None)
 
 
 def main():

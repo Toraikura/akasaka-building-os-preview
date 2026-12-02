@@ -126,6 +126,7 @@ class ShelfTests(unittest.TestCase):
     def test_camera_p_filename_is_named_and_authored_names_are_preserved(self):
         self.assertFalse(assets.named_file('P1932369.jpg'))
         self.assertFalse(assets.named_file('p1932369.JPG'))
+        self.assertFalse(assets.named_file('P1932407-2.jpg'))
         self.assertTrue(assets.named_file('P2024.pdf'))
         self.assertTrue(assets.named_file('しめ鯖.jpg'))
         automatic = self.upload(self.jpeg('purple'), 'P1932369.jpg')['asset']
@@ -182,7 +183,7 @@ class ShelfTests(unittest.TestCase):
             response = client.get(assets.PREFIX + '/api/items/' + item['id'] + '/original')
             self.assertEqual(response.content, payload)
             self.assertIn('attachment', response.headers['content-disposition'])
-            self.assertIn('sandbox', response.headers['content-security-policy'])
+            self.assertIn('sandbox allow-downloads', response.headers['content-security-policy'])
             self.assertEqual(response.headers['content-type'], 'application/octet-stream')
             self.assertNotIn('../', item['original_name'])
             client.cookies.clear()

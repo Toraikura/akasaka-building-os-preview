@@ -88,7 +88,7 @@ async function download(request,env,id,variant){
   const name=safeTitle(item.title)+(variant==='social'?'_SNS':'')+file.extension;
   const headers=new Headers({'Content-Type':variant==='preview'?'image/webp':variant==='social'&&file.extension==='.png'?'image/png':variant==='social'?'image/jpeg':'application/octet-stream',
     'Content-Length':String(selected?.length??file.size),'Accept-Ranges':'bytes','Content-Disposition':variant==='preview'?'inline':`attachment; filename*=UTF-8''${encodeURIComponent(name)}`,
-    'Content-Security-Policy':"default-src 'none'; sandbox",'Cache-Control':variant==='preview'?'private, max-age=300':'private, no-store'});
+    'Content-Security-Policy':"default-src 'none'; sandbox allow-downloads",'Cache-Control':variant==='preview'?'private, max-age=300':'private, no-store'});
   if(selected)headers.set('Content-Range',`bytes ${selected.offset}-${selected.offset+selected.length-1}/${file.size}`);
   if(request.method==='HEAD')return new Response(null,{status,headers});
   const object=await env.BUCKET.get(file.key,selected?{range:selected}:undefined);if(!object)fail(503,'素材を取得できませんでした。もう一度お試しください。');

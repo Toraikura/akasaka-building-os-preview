@@ -80,7 +80,7 @@ def cloud_version(item: dict) -> str:
 
 def named_file(filename: str) -> bool:
     stem = Path(filename).stem
-    return not bool(re.fullmatch(r'(?i)(?:img|dsc|dscf|dscn|pxl|dji|image|photo|写真|画像|scan|untitled|名称未設定)?[\s_\-\d().]*|p\d{6,}|[a-f0-9-]{20,}', stem))
+    return not bool(re.fullmatch(r'(?i)(?:img|dsc|dscf|dscn|pxl|dji|image|photo|写真|画像|scan|untitled|名称未設定)?[\s_\-\d().]*|p\d{6,}(?:[-_]\d+| ?\(\d+\))?|[a-f0-9-]{20,}', stem))
 
 
 def infer_category(filename: str) -> str:
@@ -397,7 +397,7 @@ class AssetStore:
         response = FileResponse(path, media_type=media, filename=filename,
                                 content_disposition_type='inline' if variant == 'preview' else 'attachment')
         response.headers['X-Content-Type-Options'] = 'nosniff'
-        response.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
+        response.headers['Content-Security-Policy'] = "default-src 'none'; sandbox allow-downloads"
         return response
 
     def process(self, asset_id: str):
