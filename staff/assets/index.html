@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#21483e">
   <title>素材置き場｜Chill Labo</title>
   <link rel="stylesheet" href="./style.css?v=20261203-bulk1">
-  <script type="module" src="./app.js?v=20261203-bulk1"></script>
+  <script type="module" src="./app.js?v=20261203-bulk2"></script>
 </head>
 <body>
   <header class="topbar"><div class="wrap topbar-inner">
@@ -37,7 +37,7 @@
       <div class="cloud-toolbar"><span>保存済みの素材はMac停止中も利用できます。</span><div><button id="refresh" class="text-button" type="button">一覧を更新</button><button id="logout" class="text-button" type="button">ログアウト</button></div></div>
 
       <div class="collection-heading"><h2>保存した素材</h2><button id="select-photos" class="secondary" type="button" aria-pressed="false" aria-controls="gallery bulk-bar">写真を選択</button></div>
-      <p id="selection-help" class="selection-help" hidden>写真をタップして選択 · 1回10枚まで<br><span>SNS用画像を保存します。検索・分類を変えても選択は残ります。</span></p>
+      <p id="selection-help" class="selection-help" hidden>写真をタップして選択<br><span>SNS用画像を保存します。検索・分類を変えても選択は残ります。</span></p>
       <div class="filterbar"><div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="名前・元のファイル名で探す" aria-label="素材を検索" maxlength="150"></div>
         <label class="sr-only" for="category">分類で絞り込む</label><select id="category"><option value="">すべての素材</option><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select></div>
       <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
@@ -64,8 +64,8 @@
   <section id="bulk-bar" class="bulk-bar" aria-label="選んだ写真の保存" hidden>
     <div class="wrap bulk-inner">
       <div class="bulk-copy">
-        <div class="bulk-heading"><strong id="bulk-count">0 / 10枚選択</strong><button id="bulk-clear" class="text-button" type="button">選択を解除</button></div>
-        <progress id="bulk-progress" max="10" value="0" aria-label="選択した写真の読み込み" hidden></progress>
+        <div class="bulk-heading"><strong id="bulk-count">0枚選択</strong><button id="bulk-clear" class="text-button" type="button">選択を解除</button></div>
+        <progress id="bulk-progress" max="1" value="0" aria-label="選択した写真の読み込み" hidden></progress>
         <p id="bulk-status" class="bulk-status" role="status" aria-live="polite"></p>
         <p id="bulk-hint" class="bulk-hint"></p>
       </div>

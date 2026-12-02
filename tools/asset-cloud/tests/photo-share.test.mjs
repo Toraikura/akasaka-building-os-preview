@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {PhotoSelection, MAX_PHOTOS, MAX_PHOTO_BYTES, photoType, photoFilename, canSharePhotos, sharePhotos} from '../../../staff/assets/photo-share.mjs';
+import {PhotoSelection, photoType, photoFilename, canSharePhotos, sharePhotos} from '../../../staff/assets/photo-share.mjs';
 
 const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jMXsAAAAASUVORK5CYII=', 'base64');
 const blob = () => new Blob([bytes], {type: 'image/png'});
@@ -15,14 +15,15 @@ async function finished(batch) {
   throw new Error('Preparation did not settle');
 }
 
-test('a phone batch has at most ten images and rejects oversized or non-image material', async () => {
-  const batch = new PhotoSelection({fetchPhoto: async () => blob()});
-  for (let i = 0; i < MAX_PHOTOS; i++) batch.add(item(String(i)));
-  assert.throws(() => batch.add(item('eleven')), /10枚/);
-  assert.equal((await finished(batch)).ready, 10);
-  assert.equal(batch.files().length, 10);
+test('large selections can be prepared and shared beyond the former count and byte limits', async () => {
+  const photo = new Blob([new Uint8Array(1024 * 1024)], {type: 'image/png'});
+  const batch = new PhotoSelection({fetchPhoto: async () => photo});
+  for (let i = 0; i < 32; i++) batch.add(item(String(i), {social_size: photo.size}));
+  assert.equal((await finished(batch)).ready, 32);
+  let shared;
+  await sharePhotos(batch.files(), {canShare: () => true, share: ({files}) => { shared = files; }});
+  assert.equal(shared.length, 32);
   batch.clear();
-  assert.throws(() => batch.add(item('large', {social_size: MAX_PHOTO_BYTES + 1})), /容量/);
   assert.throws(() => batch.add(item('label', {social_name: 'label.ai'})), /原本/);
   assert.equal(photoType({social_name: null, social_size: null}), null);
   assert.equal(batch.snapshot().count, 0);

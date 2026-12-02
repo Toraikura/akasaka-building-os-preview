@@ -1,6 +1,3 @@
-export const MAX_PHOTOS = 10;
-export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
-
 export function photoType(item) {
   if (!Number.isSafeInteger(item.social_size) || item.social_size < 1) return null;
   if (/\.jpe?g$/i.test(item.social_name || '')) return 'image/jpeg';
@@ -16,7 +13,7 @@ export function photoFilename(item) {
 }
 
 export function canSharePhotos(files, target) {
-  if (!files.length || files.length > MAX_PHOTOS ||
+  if (!files.length ||
       typeof target?.share !== 'function' || typeof target?.canShare !== 'function') return false;
   try { return target.canShare({files}); } catch { return false; }
 }
@@ -43,10 +40,6 @@ export class PhotoSelection {
   add(item) {
     if (this.has(item.id)) return;
     if (!photoType(item)) throw new Error('この素材は「原本」から保存してください。');
-    if (this.records.size >= MAX_PHOTOS) throw new Error('一度に選べる写真は10枚までです。');
-    if (this.snapshot().bytes + item.social_size > MAX_PHOTO_BYTES) {
-      throw new Error('選んだ写真の容量が大きいため、枚数を減らしてください。');
-    }
     this.records.set(item.id, {item, state: 'queued', blob: null, error: '', controller: null});
     this.notify();
     this.pump();

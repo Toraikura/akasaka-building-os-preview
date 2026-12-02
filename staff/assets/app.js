@@ -1,4 +1,4 @@
-import {PhotoSelection, MAX_PHOTOS, photoType, photoFilename, canSharePhotos, sharePhotos} from './photo-share.mjs?v=20261203-bulk1';
+import {PhotoSelection, photoType, photoFilename, canSharePhotos, sharePhotos} from './photo-share.mjs?v=20261203-bulk2';
 
 const $ = id => document.getElementById(id);
 const API = 'https://chill-labo-asset-delivery.toraikura.chatgpt.site';
@@ -140,7 +140,7 @@ function updateSelectionMode() {
 
 function updateBulk(snapshot = batch.snapshot()) {
   $('bulk-bar').hidden = !selecting || !token;
-  $('bulk-count').textContent = snapshot.count + ' / ' + MAX_PHOTOS + '枚選択';
+  $('bulk-count').textContent = snapshot.count + '枚選択';
   $('bulk-clear').disabled = !snapshot.count || shareInFlight;
   $('bulk-retry').hidden = !snapshot.errors;
   $('bulk-retry').disabled = shareInFlight;
@@ -230,6 +230,7 @@ function openIndividualSave() {
     const figure = document.createElement('figure');
     figure.className = 'individual-photo';
     const image = document.createElement('img');
+    image.loading = 'lazy';
     image.src = url;
     image.alt = file.name.replace(/_SNS(?:_\d+)?\.(?:jpg|png)$/i, '');
     const caption = document.createElement('figcaption');
