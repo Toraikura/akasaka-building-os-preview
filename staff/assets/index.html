@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://chill-labo-asset-delivery.toraikura.chatgpt.site; connect-src https://chill-labo-asset-delivery.toraikura.chatgpt.site; base-uri 'none'; form-action 'self'">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#21483e">
+  <title>素材置き場｜Chill Labo</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner">
+    <a class="wordmark" href="https://toraikura.github.io/akasaka-building-os-preview/staff/">CHILL LABO <span>/ WORKSPACE</span></a>
+    <a class="back" href="https://toraikura.github.io/akasaka-building-os-preview/staff/">ポータルに戻る</a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading"><div><p class="eyebrow">ASSET LIBRARY</p><h1>素材置き場</h1>
+      <p class="lead">写真も、ラベルも。使いたい素材をここに。</p></div><p id="summary" class="summary"></p></div>
+
+    <section id="auth" class="auth" hidden>
+      <div class="auth-symbol" aria-hidden="true">▦</div><h2>スタッフPINで開く</h2>
+      <p>動画マニュアル・TimeTreeと同じPINです。</p>
+      <form id="login-form"><label for="pin">スタッフPIN</label>
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off" required>
+        <button id="login-button" class="primary" type="submit">素材置き場を開く</button></form>
+      <p id="auth-message" class="error" role="status"></p>
+    </section>
+
+    <div id="workspace" hidden>
+      <section class="upload-box cloud-upload" aria-labelledby="upload-title">
+        <div class="upload-copy"><div><h2 id="upload-title">素材を追加</h2><p>写真・ラベル・制作データをまとめて保管。</p><span class="drop-hint">追加・名前変更はアップロード画面から。</span></div></div>
+        <a class="primary" href="https://manual.chilllabo.tokyo/staff/assets/" target="_blank" rel="noopener noreferrer">写真・ファイルを追加</a>
+      </section>
+      <div class="cloud-toolbar"><span>保存済みの素材はMac停止中も利用できます。</span><div><button id="refresh" class="text-button" type="button">一覧を更新</button><button id="logout" class="text-button" type="button">ログアウト</button></div></div>
+
+      <div class="collection-heading"><h2>保存した素材</h2><span id="working" class="working" hidden>軽量版・名前を準備中</span></div>
+      <div class="filterbar"><div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="名前・元のファイル名で探す" aria-label="素材を検索" maxlength="150"></div>
+        <label class="sr-only" for="category">分類で絞り込む</label><select id="category"><option value="">すべての素材</option><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select></div>
+      <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
+      <div id="gallery" class="gallery"></div>
+      <div id="empty" class="empty" hidden><div class="empty-symbol" aria-hidden="true">▧</div><h3 id="empty-title">最初の素材を追加しましょう</h3><p id="empty-description">写真・PDF・ラベル・ロゴ・制作データ。<br>元データはそのまま残ります。</p></div>
+      <button id="more" class="secondary more" type="button" hidden>続きを表示</button>
+      <p class="storage-note">写真は「SNS用」、印刷・編集には「原本」をお使いください。追加した素材は、共有の準備が終わるとここに表示されます。</p>
+    </div>
+    <p id="connection" class="connection" role="status">読み込み中…</p>
+    <noscript>素材置き場を使うにはJavaScriptを有効にしてください。</noscript>
+  </main>
+
+  <dialog id="detail" class="detail-dialog">
+    <div class="dialog-top"><span id="detail-category" class="category-tag"></span><button id="close-detail" class="close" type="button" aria-label="閉じる">×</button></div>
+    <div id="detail-visual" class="detail-visual"></div>
+    <div class="detail-body"><h2 id="detail-title"></h2><p id="detail-meta" class="detail-meta"></p>
+      <p id="detail-notice" class="detail-notice"></p>
+      <div class="download-actions"><a id="download-social" class="primary" download>SNS用を保存</a><a id="download-original" class="secondary" download>原本を保存</a><button id="share" class="secondary" type="button" hidden>共有・写真に保存</button></div>
+      <p id="download-message" class="error" role="status"></p>
+      <p class="edit-footer"><a class="text-button" href="https://manual.chilllabo.tokyo/staff/assets/" target="_blank" rel="noopener noreferrer">名前・分類を変更する</a></p>
+      <p id="original-name" class="original-name"></p>
+    </div>
+  </dialog>
+  <template id="card-template"><article class="asset-card"><button class="card-preview" type="button"><span class="file-symbol"></span><span class="format"></span></button><div class="card-body"><div class="card-category"></div><button class="card-title" type="button"></button><p class="card-meta"></p><div class="card-downloads"><a class="download-main" download></a><a class="download-original" download>原本</a></div></div></article></template>
+</body>
+</html>

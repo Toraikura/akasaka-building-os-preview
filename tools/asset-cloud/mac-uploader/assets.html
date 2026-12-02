@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#21483e">
+  <title>素材を追加・整理｜Chill Labo</title>
+  <link rel="stylesheet" href="/staff/assets/style.css">
+  <script src="/staff/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner">
+    <a class="wordmark" href="https://toraikura.github.io/akasaka-building-os-preview/staff/">CHILL LABO <span>/ WORKSPACE</span></a>
+    <a class="back" href="https://toraikura.github.io/akasaka-building-os-preview/staff/assets/">素材一覧へ</a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading"><div><p class="eyebrow">ASSET LIBRARY</p><h1>素材を追加・整理</h1>
+      <p class="lead">写真も、ラベルも。使いたい素材をここに。</p></div><p id="summary" class="summary"></p></div>
+
+    <section id="auth" class="auth" hidden>
+      <div class="auth-symbol" aria-hidden="true">▦</div><h2>スタッフPINで開く</h2>
+      <p>動画マニュアル・TimeTreeと同じPINです。</p>
+      <form id="login-form"><label for="pin">スタッフPIN</label>
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="off" required>
+        <button id="login-button" class="primary" type="submit">素材置き場を開く</button></form>
+      <p id="auth-message" class="error" role="status"></p>
+    </section>
+
+    <div id="workspace" hidden>
+      <section id="dropzone" class="upload-box" aria-labelledby="upload-title">
+        <div class="upload-copy"><span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+        </span><div><h2 id="upload-title">素材を追加</h2><p>まとめて選べます。写真はSNS用の軽い版も作成。</p><span class="drop-hint">ここにファイルをドロップ ／ 1ファイル500 MBまで</span></div></div>
+        <div class="upload-actions"><label class="category-label" for="upload-category">追加する素材の分類</label>
+          <select id="upload-category"><option value="">自動で分類</option><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select>
+          <div class="pick-buttons"><button id="pick-files" class="primary" type="button">ファイルを追加</button><button id="pick-photos" class="secondary" type="button">写真から選ぶ</button></div>
+          <input id="file-input" type="file" multiple hidden><input id="photo-input" type="file" accept="image/*" multiple hidden>
+        </div>
+      </section>
+      <section id="upload-progress" class="progress-box" aria-label="アップロードの状況" hidden>
+        <div class="progress-heading"><strong id="progress-title"></strong><button id="retry" class="text-button" type="button" hidden>未完了を再送</button></div>
+        <progress id="progress" max="100" value="0"></progress><p id="progress-detail" aria-live="polite"></p><ul id="upload-errors"></ul>
+      </section>
+
+      <div id="cloud-status" class="cloud-status pending" role="status" aria-live="polite" hidden><p id="cloud-message"></p><a id="cloud-gallery" class="text-button" target="_blank" rel="noopener noreferrer">素材一覧を開く</a></div>
+      <p class="sync-note">追加・画像変換にはMacの稼働が必要です。Macを止める前に「共有準備完了」とGoogle Driveの同期完了をご確認ください。</p>
+
+      <div class="collection-heading"><h2>保存した素材</h2><span id="working" class="working" hidden>軽量版・名前を準備中</span></div>
+      <div class="filterbar"><div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="名前・元のファイル名で探す" aria-label="素材を検索" maxlength="150"></div>
+        <label class="sr-only" for="category">分類で絞り込む</label><select id="category"><option value="">すべての素材</option><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select></div>
+      <p id="list-status" class="list-status" role="status" aria-live="polite"></p>
+      <div id="gallery" class="gallery"></div>
+      <div id="empty" class="empty" hidden><div class="empty-symbol" aria-hidden="true">▧</div><h3 id="empty-title">最初の素材を追加しましょう</h3><p id="empty-description">写真・PDF・ラベル・ロゴ・制作データ。<br>元データはそのまま残ります。</p></div>
+      <button id="more" class="secondary more" type="button" hidden>続きを表示</button>
+      <p class="storage-note">写真は「SNS用」、印刷・編集には「原本」をお使いください。名前や分類はいつでも変更できます。</p>
+    </div>
+    <p id="connection" class="connection" role="status">読み込み中…</p>
+    <noscript>素材置き場を使うにはJavaScriptを有効にしてください。</noscript>
+  </main>
+
+  <dialog id="detail" class="detail-dialog">
+    <div class="dialog-top"><span id="detail-category" class="category-tag"></span><button id="close-detail" class="close" type="button" aria-label="閉じる">×</button></div>
+    <div id="detail-visual" class="detail-visual"></div>
+    <div class="detail-body"><h2 id="detail-title"></h2><p id="detail-meta" class="detail-meta"></p>
+      <p id="detail-notice" class="detail-notice"></p>
+      <div class="download-actions"><a id="download-social" class="primary" download>SNS用を保存</a><a id="download-original" class="secondary" download>原本を保存</a><button id="share" class="secondary" type="button" hidden>共有・写真に保存</button></div>
+      <form id="edit-form"><div class="edit-row"><label for="edit-title">名前<input id="edit-title" required maxlength="120"></label><label for="edit-category">分類<select id="edit-category"><option>料理</option><option>店内</option><option>お酒</option><option>ラベル</option><option>ロゴ</option><option>ポスター</option><option>その他</option></select></label></div><div class="edit-footer"><span id="edit-message" role="status"></span><button id="save-edit" class="text-button" type="submit">名前・分類を保存</button></div></form>
+      <p id="original-name" class="original-name"></p>
+    </div>
+  </dialog>
+  <template id="card-template"><article class="asset-card"><button class="card-preview" type="button"><span class="file-symbol"></span><span class="format"></span></button><div class="card-body"><div class="card-category"></div><button class="card-title" type="button"></button><p class="card-meta"></p><div class="card-downloads"><a class="download-main" download></a><a class="download-original" download>原本</a></div></div></article></template>
+</body>
+</html>
