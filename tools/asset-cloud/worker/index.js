@@ -70,7 +70,7 @@ async function list(request,env){
   const rows=(await env.DB.prepare(`SELECT metadata FROM cloud_assets WHERE ${condition} ORDER BY created_at DESC,id DESC LIMIT 60 OFFSET ?`).bind(...args,offset).all()).results;
   const total=await env.DB.prepare(`SELECT count(*) total FROM cloud_assets WHERE ${condition}`).bind(...args).first();
   const summary=await env.DB.prepare('SELECT count(*) count,coalesce(sum(original_size),0) bytes FROM cloud_assets').first();
-  const items=rows.map(row=>{const item=JSON.parse(row.metadata);return {...item,files:undefined,preview_url:item.files.preview?fileLink(request,env,item,'preview',600):null};});
+  const items=rows.map(row=>{const item=JSON.parse(row.metadata);return {...item,files:undefined,original_url:fileLink(request,env,item,'original',600),social_url:item.files.social?fileLink(request,env,item,'social',600):null,preview_url:item.files.preview?fileLink(request,env,item,'preview',600):null};});
   return reply({items,total:total.total,...summary,working:0,categories:CATEGORIES});
 }
 async function download(request,env,id,variant){

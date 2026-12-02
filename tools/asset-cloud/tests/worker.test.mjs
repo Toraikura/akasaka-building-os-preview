@@ -50,7 +50,7 @@ test('unverified data stays private; original bytes, ranges and signed downloads
   assert.equal((await call(env,path,{method:'PUT',body:data,headers:{'Content-Length':String(data.length)}})).status,401);
   assert.equal((await call(env,path,{method:'PUT',token:'publisher-test-key',body:data,headers:{'Content-Length':String(data.length)}})).status,200);
   assert.equal((await call(env,'/internal/publish',{method:'POST',token:'publisher-test-key',body:item})).status,200);
-  const listing=await (await call(env,'/api/items?q=ラベル',{token})).json();assert.equal(listing.count,1);assert.equal(listing.items[0].title,'ラベル');assert.equal(listing.items[0].files,undefined);
+  const listing=await (await call(env,'/api/items?q=ラベル',{token})).json();assert.equal(listing.count,1);assert.equal(listing.items[0].title,'ラベル');assert.equal(listing.items[0].files,undefined);assert.match(listing.items[0].original_url,/\/file\//);assert.equal(listing.items[0].social_url,null);
   const link=await (await call(env,`/api/items/${id}/link?variant=original`,{token})).json();
   const downloaded=await worker.fetch(new Request(link.url),env);assert.equal(downloaded.status,200);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),data);assert.match(downloaded.headers.get('content-disposition'),/attachment/);assert.match(downloaded.headers.get('content-security-policy'),/sandbox allow-downloads/);
   const range=await worker.fetch(new Request(link.url,{headers:{Range:'bytes=2-6'}}),env);assert.equal(range.status,206);assert.deepEqual(Buffer.from(await range.arrayBuffer()),data.subarray(2,7));

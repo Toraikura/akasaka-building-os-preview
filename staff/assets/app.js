@@ -30,8 +30,8 @@ function render(){
     card.querySelector('.card-category').textContent=item.category;
     card.querySelector('.card-meta').textContent=item.social_size?'原本 '+size(item.original_size)+' / SNS '+size(item.social_size):size(item.original_size)+' · 原本';
     const main=card.querySelector('.download-main'),original=card.querySelector('.download-original');
-    main.textContent=item.social_name?'SNS用を保存':'原本を保存';main.href='#';main.onclick=event=>save(event,item,item.social_name?'social':'original');
-    original.href='#';original.onclick=event=>save(event,item,'original');original.hidden=!item.social_name;fragment.append(card);
+    main.textContent=item.social_name?'SNS用を保存':'原本を保存';main.href=item.social_url||item.original_url;main.onclick=event=>save(event,item,item.social_name?'social':'original');
+    original.href=item.original_url;original.onclick=event=>save(event,item,'original');original.hidden=!item.social_name;fragment.append(card);
   }
   $('gallery').replaceChildren(fragment);$('empty').hidden=entries.length>0;
   const filtered=$('search').value.trim()||$('category').value;
@@ -41,7 +41,9 @@ function render(){
 }
 async function link(item,variant){return (await api('/api/items/'+item.id+'/link?variant='+variant)).url;}
 async function save(event,item,variant){
-  event.preventDefault();const control=event.currentTarget;control.setAttribute('aria-busy','true');
+  const control=event.currentTarget;
+  try{if(Number(new URL(control.href).searchParams.get('expires'))>Date.now()/1000+15)return;}catch(_){}
+  event.preventDefault();control.setAttribute('aria-busy','true');
   try{const url=await link(item,variant);const anchor=document.createElement('a');anchor.href=url;anchor.rel='noopener noreferrer';anchor.download='';document.body.append(anchor);anchor.click();anchor.remove();}
   catch(error){$('list-status').textContent=error.message;if($('detail').open)$('download-message').textContent=error.message;}
   finally{control.removeAttribute('aria-busy');}
@@ -52,8 +54,8 @@ function detail(item){
   $('detail-notice').textContent=item.notice||'';$('original-name').textContent='元のファイル名：'+item.original_name;$('download-message').textContent='';
   $('detail-visual').replaceChildren();if(item.preview_url){const image=document.createElement('img');image.src=item.preview_url;image.alt=item.title;$('detail-visual').append(image);}
   else{const placeholder=document.createElement('span');placeholder.className='file-symbol';placeholder.textContent=item.extension.slice(1).toUpperCase();$('detail-visual').append(placeholder);}
-  $('download-social').hidden=!item.social_name;$('download-social').href='#';$('download-social').onclick=event=>save(event,item,'social');
-  $('download-original').href='#';$('download-original').onclick=event=>save(event,item,'original');$('share').hidden=true;
+  $('download-social').hidden=!item.social_name;$('download-social').href=item.social_url||'#';$('download-social').onclick=event=>save(event,item,'social');
+  $('download-original').href=item.original_url;$('download-original').onclick=event=>save(event,item,'original');$('share').hidden=true;
   if(!$('detail').open)$('detail').showModal();if(item.social_name&&navigator.canShare&&navigator.share)prepareShare(item);
 }
 async function prepareShare(item){
@@ -73,3 +75,15 @@ $('login-form').onsubmit=async event=>{event.preventDefault();$('login-button').
 };
 window.addEventListener('focus',()=>{if(token&&!$('detail').open)load();});
 if(token)api('/api/me').then(()=>{session(token);load();}).catch(error=>{session('');if(error.status!==401)$('auth-message').textContent='接続できませんでした。少し待ってからお試しください。';});else session('');
+
+// Refresh real links while the page is open; direct links preserve the user's click.
+setInterval(async()=>{
+  if(document.hidden||!token)return;
+  await load();
+  if(currentAsset&&$('detail').open){
+    const item=currentAsset;
+    try{const original=await link(item,'original'),social=item.social_name?await link(item,'social'):null;
+      if(currentAsset?.id===item.id){$('download-original').href=original;if(social)$('download-social').href=social;}
+    }catch(_){}
+  }
+},240000);
