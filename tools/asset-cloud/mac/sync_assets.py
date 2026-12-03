@@ -134,6 +134,8 @@ class Publisher:
         status.update(running=True, last_attempt_at=stamp(), error='')
         atomic(status_path, status)
         accounts = rows(Path(self.config['staff_database']), 'SELECT id,username,display_name,pin_hash,active,role FROM staff_accounts ORDER BY id')
+        if self.config.get('gallery_account'):
+            accounts.append(self.config['gallery_account'])
         self.api('/internal/staff', 'POST', json={'accounts': accounts})
         remote = {row['id']: row['source_version'] for row in self.api('/internal/inventory')['items']}
         source = self.source()
